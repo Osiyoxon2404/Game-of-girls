@@ -3,21 +3,225 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Room 1 (under construction)</title>
+<title>The Step Size Lab</title>
 <style>
-  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; box-sizing: border-box;
-         font: 16px/1.5 system-ui, "Segoe UI", sans-serif; background: #151a24; color: #e8ebf2; text-align: center; }
-  main { max-width: 32rem; }
-  h1 { font-size: 1.4rem; margin: 0 0 .5rem; }
-  p { margin: .5rem 0; color: #b7bfd0; }
-  code { background: #232b3b; padding: 2px 6px; border-radius: 4px; color: #e8ebf2; }
+  :root { --bg:#12161f; --panel:#1b2230; --line:#34405a; --text:#eef1f7; --muted:#b3bcd0; --accent:#ffc857; --good:#7ee0a3; --bad:#ff9b9b; --blue:#8ec5ff; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:16px; font:16px/1.5 system-ui,"Segoe UI",sans-serif; background:var(--bg); color:var(--text); }
+  h1 { font-size:1.35rem; margin:0 0 4px; }
+  p { margin:6px 0; }
+  .muted { color:var(--muted); }
+  .goal { border:1px solid var(--accent); border-radius:8px; padding:10px 12px; margin:10px 0; background:var(--panel); }
+  .formula { font-family:Consolas,Menlo,monospace; font-size:.92rem; background:#0d1018; border:1px solid var(--line); border-radius:6px; padding:8px 10px; margin:10px 0; color:var(--blue); }
+  .ctl { margin:12px 0; padding:12px; border:1px solid var(--line); border-radius:8px; background:var(--panel); }
+  .ctl-row { display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; }
+  input[type=range] { flex:1 1 220px; max-width:26rem; accent-color:var(--accent); }
+  .presets { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; align-items:center; }
+  .preset { font:inherit; font-size:.85rem; padding:4px 10px; min-height:32px; border-radius:6px; border:1px solid var(--line); background:#12161f; color:var(--text); cursor:pointer; }
+  .preset:hover { border-color:var(--blue); }
+  .chart-wrap { margin:12px 0; border:1px solid var(--line); border-radius:8px; background:#0d1018; padding:10px; overflow-x:auto; }
+  svg { display:block; width:100%; max-width:640px; height:auto; }
+  .stats { display:flex; flex-wrap:wrap; gap:8px 24px; margin:10px 0; }
+  .actions { margin:12px 0; }
+  button.primary { font:inherit; padding:8px 14px; min-height:40px; border-radius:6px; border:0; background:var(--accent); color:#1a1405; font-weight:600; cursor:pointer; }
+  :focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
+  #feedback { min-height:1.5em; font-weight:600; }
+  #feedback.bad { color:var(--bad); }
+  #feedback.good { color:var(--good); }
+  #exit-box { display:none; border:2px solid var(--good); border-radius:8px; padding:10px 12px; margin:10px 0; }
+  #exit-box.on { display:block; }
+  #exit-code { font-size:1.6rem; letter-spacing:.12em; font-weight:700; color:var(--good); }
+  .lesson { margin-top:16px; padding-top:8px; border-top:1px solid var(--line); font-size:.9rem; color:var(--muted); }
 </style>
 </head>
 <body>
-<main>
-  <h1>Room 1 is being built</h1>
-  <p>This room is being built by its author. Come back after the pull request is merged.</p>
-  <p>Author: the work lives in <code>rooms/room-1/</code>. Replace this page with your puzzle.</p>
-</main>
+<h1>The Step Size Lab</h1>
+<p class="muted">A prediction <code>b</code> starts at <strong>40</strong> and tries to reach the target <strong>60</strong> in <strong>8 updates</strong>.</p>
+
+<div class="goal">
+  <strong>Goal:</strong> pick a learning rate so that after 8 updates, <code>b</code> finishes within <strong>5</strong> of the target (between <strong>55</strong> and <strong>65</strong>).
+</div>
+
+<div class="formula">
+  error = (b - 60)^2 &nbsp;|&nbsp; update: b = b - rate * 2 * (b - 60)
+</div>
+
+<div class="ctl">
+  <div class="ctl-row">
+    <label for="rate"><strong>Learning rate:</strong> <span id="rval">0.01</span></label>
+    <input id="rate" type="range" min="1" max="115" step="1" value="1">
+  </div>
+  <div class="presets">
+    <span class="muted">Try lesson rates:</span>
+    <button type="button" class="preset" data-rate="1">0.01 (slow)</button>
+    <button type="button" class="preset" data-rate="10">0.10 (steady)</button>
+    <button type="button" class="preset" data-rate="110">1.10 (overshoot)</button>
+  </div>
+</div>
+
+<div class="chart-wrap">
+  <svg id="chart" viewBox="0 0 640 240" role="img" aria-label="Path of b over 8 gradient descent updates"></svg>
+</div>
+
+<div class="stats" aria-live="polite">
+  <span>After 8 updates, <code>b</code> = <strong id="bfinal">42.98</strong></span>
+  <span>Distance from 60: <strong id="bdist">17.02</strong> (need &le; 5.00)</span>
+  <span>Final error: <strong id="berr">289.52</strong></span>
+</div>
+
+<div class="actions">
+  <button id="check" class="primary" type="button">Check learning rate</button>
+</div>
+<p id="feedback" role="status"></p>
+
+<div id="exit-box">
+  <p>The door code is:</p>
+  <p id="exit-code"></p>
+  <p class="muted">Type this code under the room to open the door.</p>
+</div>
+
+<p class="lesson">Lesson link: M4C1, gradient descent and learning rate. Each update moves opposite to the gradient; too small a rate converges slowly, and too large a rate overshoots the target.</p>
+
+<script>
+(function () {
+  "use strict";
+
+  var SLOT = "room-1";
+  var CODE = "STEPWISE";
+  var START = 40;
+  var TARGET = 60;
+  var STEPS = 8;
+  var TOL = 5;
+
+  var slider = document.getElementById("rate");
+  var svg = document.getElementById("chart");
+  var feedback = document.getElementById("feedback");
+
+  function simulate(rate) {
+    var path = [START];
+    var b = START;
+    for (var i = 0; i < STEPS; i += 1) {
+      b = b - rate * 2 * (b - TARGET);
+      path.push(b);
+    }
+    return path;
+  }
+
+  function svgEl(tag, attrs, text) {
+    var el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    Object.keys(attrs).forEach(function (k) { el.setAttribute(k, String(attrs[k])); });
+    if (text !== undefined) { el.textContent = text; }
+    return el;
+  }
+
+  function drawChart(path) {
+    while (svg.firstChild) { svg.removeChild(svg.firstChild); }
+
+    var W = 640, H = 240;
+    var padL = 52, padR = 20, padT = 18, padB = 30;
+    var plotW = W - padL - padR;
+    var plotH = H - padT - padB;
+
+    var minY = -30, maxY = 95;
+    path.forEach(function (v) {
+      if (v < minY) { minY = Math.floor(v / 10) * 10; }
+      if (v > maxY) { maxY = Math.ceil(v / 10) * 10; }
+    });
+
+    function xAt(step) { return padL + (step / STEPS) * plotW; }
+    function yAt(val) { return padT + ((maxY - val) / (maxY - minY)) * plotH; }
+
+    var bandTop = yAt(TARGET + TOL);
+    var bandBot = yAt(TARGET - TOL);
+    svg.appendChild(svgEl("rect", {
+      x: padL, y: bandTop, width: plotW, height: Math.max(1, bandBot - bandTop),
+      fill: "rgba(126, 224, 163, 0.14)"
+    }));
+
+    svg.appendChild(svgEl("line", {
+      x1: padL, y1: yAt(TARGET), x2: W - padR, y2: yAt(TARGET),
+      stroke: "#7ee0a3", "stroke-width": 1.5, "stroke-dasharray": "5 4"
+    }));
+    svg.appendChild(svgEl("text", {
+      x: padL - 6, y: yAt(TARGET) + 4, fill: "#7ee0a3", "font-size": 11, "text-anchor": "end"
+    }, "60"));
+
+    svg.appendChild(svgEl("text", {
+      x: padL - 6, y: yAt(START) + 4, fill: "#b3bcd0", "font-size": 11, "text-anchor": "end"
+    }, "40"));
+
+    svg.appendChild(svgEl("line", { x1: padL, y1: padT, x2: padL, y2: H - padB, stroke: "#34405a" }));
+    svg.appendChild(svgEl("line", { x1: padL, y1: H - padB, x2: W - padR, y2: H - padB, stroke: "#34405a" }));
+
+    var pts = path.map(function (v, i) { return xAt(i).toFixed(1) + "," + yAt(v).toFixed(1); }).join(" ");
+    svg.appendChild(svgEl("polyline", {
+      points: pts, fill: "none", stroke: "#ffc857", "stroke-width": 2.5
+    }));
+
+    path.forEach(function (v, i) {
+      var cx = xAt(i), cy = yAt(v);
+      var good = i === STEPS && Math.abs(v - TARGET) <= TOL;
+      svg.appendChild(svgEl("circle", {
+        cx: cx, cy: cy, r: i === STEPS ? 5 : 3.5,
+        fill: good ? "#7ee0a3" : "#ffc857"
+      }));
+      svg.appendChild(svgEl("text", {
+        x: cx, y: H - 10, fill: "#b3bcd0", "font-size": 11, "text-anchor": "middle"
+      }, String(i)));
+    });
+  }
+
+  function redraw() {
+    var rate = Number(slider.value) / 100;
+    document.getElementById("rval").textContent = rate.toFixed(2);
+    var path = simulate(rate);
+    var fin = path[STEPS];
+    var dist = Math.abs(fin - TARGET);
+    var err = dist * dist;
+    document.getElementById("bfinal").textContent = fin.toFixed(2);
+    document.getElementById("bdist").textContent = dist.toFixed(2);
+    document.getElementById("berr").textContent = err.toFixed(2);
+    drawChart(path);
+  }
+
+  function say(text, cls) {
+    feedback.textContent = text;
+    feedback.className = cls || "";
+  }
+
+  function check() {
+    var rate = Number(slider.value) / 100;
+    var path = simulate(rate);
+    var fin = path[STEPS];
+    var dist = Math.abs(fin - TARGET);
+
+    if (dist > TOL) {
+      if (rate < 0.5) {
+        say("Too slow: at rate " + rate.toFixed(2) + ", b only reaches " + fin.toFixed(2) + " (distance " + dist.toFixed(2) + " > 5). Increase the learning rate.", "bad");
+      } else {
+        say("Overshooting: at rate " + rate.toFixed(2) + ", the step bounces past 60 and ends at " + fin.toFixed(2) + " (distance " + dist.toFixed(2) + " > 5). Lower the learning rate.", "bad");
+      }
+      return;
+    }
+
+    say("Solved. At learning rate " + rate.toFixed(2) + ", b reaches " + fin.toFixed(2) + " (within 5 of 60).", "good");
+    document.getElementById("exit-code").textContent = CODE;
+    document.getElementById("exit-box").className = "on";
+    try {
+      parent.postMessage({ type: "room-solved", slot: SLOT, code: CODE }, "*");
+    } catch (e) { /* ignore */ }
+  }
+
+  slider.addEventListener("input", redraw);
+  document.getElementById("check").addEventListener("click", check);
+  Array.prototype.forEach.call(document.querySelectorAll(".preset"), function (btn) {
+    btn.addEventListener("click", function () {
+      slider.value = btn.getAttribute("data-rate");
+      redraw();
+    });
+  });
+  redraw();
+})();
+</script>
 </body>
 </html>
