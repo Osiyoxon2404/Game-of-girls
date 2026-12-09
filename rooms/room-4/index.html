@@ -3,21 +3,469 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Room 4 (under construction)</title>
+<title>The Purity Split</title>
 <style>
-  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; box-sizing: border-box;
-         font: 16px/1.5 system-ui, "Segoe UI", sans-serif; background: #151a24; color: #e8ebf2; text-align: center; }
-  main { max-width: 32rem; }
-  h1 { font-size: 1.4rem; margin: 0 0 .5rem; }
-  p { margin: .5rem 0; color: #b7bfd0; }
-  code { background: #232b3b; padding: 2px 6px; border-radius: 4px; color: #e8ebf2; }
+  :root {
+    --bg: #08111f;
+    --panel: rgba(16, 30, 50, 0.92);
+    --line: #2d466b;
+    --text: #f2f6ff;
+    --muted: #bdd0ea;
+    --accent: #ffd166;
+    --good: #6ee7a8;
+    --bad: #ff8fa3;
+    --left-bg: rgba(255, 93, 115, 0.18);
+    --stay-bg: rgba(110, 231, 168, 0.16);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0 16px 24px;
+    font: 16px/1.5 system-ui, "Segoe UI", sans-serif;
+    background: radial-gradient(circle at 85% 0%, #153a33 0%, #0b182c 48%, #070e1a 100%);
+    color: var(--text);
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+  }
+  .garland {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 4px 10px;
+    margin: 0 -16px 10px;
+    border-bottom: 1px solid rgba(255, 209, 102, 0.25);
+    background: linear-gradient(180deg, rgba(19, 44, 38, 0.85), rgba(11, 24, 44, 0.4));
+    overflow: hidden;
+  }
+  .bulb {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex: 0 0 auto;
+    animation: twinkle 2.4s ease-in-out infinite alternate;
+  }
+  .bulb:nth-child(4n+1) { background: #ffd166; box-shadow: 0 0 8px #ffd166; animation-delay: 0s; }
+  .bulb:nth-child(4n+2) { background: #ff5d73; box-shadow: 0 0 8px #ff5d73; animation-delay: 0.6s; }
+  .bulb:nth-child(4n+3) { background: #6ee7a8; box-shadow: 0 0 8px #6ee7a8; animation-delay: 1.2s; }
+  .bulb:nth-child(4n)   { background: #8be0ff; box-shadow: 0 0 8px #8be0ff; animation-delay: 1.8s; }
+  @keyframes twinkle {
+    0% { opacity: 0.45; transform: scale(0.9); }
+    100% { opacity: 1; transform: scale(1.15); }
+  }
+  .snow-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+  }
+  .flake {
+    position: absolute;
+    top: -12px;
+    color: rgba(232, 244, 255, 0.35);
+    font-size: 13px;
+    user-select: none;
+    animation: snowfall linear infinite;
+  }
+  @keyframes snowfall {
+    0% { transform: translateY(-10px) translateX(0); opacity: 0; }
+    15% { opacity: 0.7; }
+    85% { opacity: 0.55; }
+    100% { transform: translateY(105vh) translateX(18px); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bulb, .flake { animation: none; }
+    .snow-layer { display: none; }
+  }
+  .page { position: relative; z-index: 1; }
+  .title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 4px; }
+  .festive-tag {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(255, 93, 115, 0.25), rgba(255, 209, 102, 0.25));
+    border: 1px solid rgba(255, 209, 102, 0.55);
+    color: #ffe399;
+  }
+  h1 { font-size: 1.4rem; margin: 0; }
+  h2 { font-size: 1rem; margin: 0 0 8px; }
+  p { margin: 6px 0; }
+  .muted { color: var(--muted); }
+  code {
+    background: #172740;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.92em;
+    border: 1px solid rgba(139, 224, 255, 0.15);
+  }
+  .goal {
+    border: 1px solid rgba(255, 209, 102, 0.75);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin: 12px 0;
+    background: linear-gradient(135deg, rgba(22, 42, 66, 0.92), rgba(18, 44, 39, 0.9));
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
+  }
+  .wrap { overflow-x: auto; }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 24rem;
+    font-size: 0.92rem;
+    background: var(--panel);
+  }
+  th, td {
+    border: 1px solid var(--line);
+    padding: 6px 8px;
+    text-align: left;
+  }
+  th { background: #13233b; }
+  .pill {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    margin: 2px 4px 2px 0;
+  }
+  .pill.left { background: var(--left-bg); color: var(--bad); border: 1px solid rgba(255, 143, 163, 0.4); }
+  .pill.stay { background: var(--stay-bg); color: var(--good); border: 1px solid rgba(110, 231, 168, 0.4); }
+  .questions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 12px;
+    margin: 14px 0;
+  }
+  .qcard {
+    background: var(--panel);
+    border: 2px solid var(--line);
+    border-radius: 10px;
+    padding: 12px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, transform 0.12s ease;
+  }
+  .qcard:hover { border-color: #6b91c4; }
+  .qcard.selected {
+    border-color: var(--accent);
+    background: linear-gradient(160deg, rgba(28, 48, 76, 0.95), rgba(20, 48, 42, 0.92));
+    box-shadow: 0 0 14px rgba(255, 209, 102, 0.2);
+  }
+  .qcard-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .qcard-head input { margin-top: 4px; accent-color: var(--accent); }
+  .group-box {
+    background: #0c1729;
+    border: 1px solid #284063;
+    border-radius: 8px;
+    padding: 8px;
+    margin-top: 8px;
+    font-size: 0.88rem;
+  }
+  .group-meta { color: var(--muted); margin-bottom: 4px; }
+  button {
+    font: inherit;
+    padding: 8px 16px;
+    min-height: 40px;
+    border-radius: 8px;
+    border: 0;
+    background: linear-gradient(135deg, #ffd166, #ffb703);
+    color: #1c1303;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(255, 209, 102, 0.25);
+  }
+  button:hover { filter: brightness(1.07); }
+  :focus-visible { outline: 3px solid #8ec5ff; outline-offset: 2px; }
+  #feedback { min-height: 1.5em; font-weight: 600; margin: 10px 0; }
+  #feedback.bad { color: var(--bad); }
+  #feedback.good { color: var(--good); }
+  #exit-box {
+    display: none;
+    border: 2px solid var(--good);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin: 10px 0;
+    background: linear-gradient(135deg, rgba(110, 231, 168, 0.14), rgba(255, 209, 102, 0.1));
+    box-shadow: 0 0 18px rgba(110, 231, 168, 0.18);
+  }
+  #exit-box.on { display: block; }
+  #exit-code {
+    font-size: 1.65rem;
+    letter-spacing: 0.14em;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .lesson {
+    margin-top: 16px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
 </style>
 </head>
 <body>
-<main>
-  <h1>Room 4 is being built</h1>
-  <p>This room is being built by its author. Come back after the pull request is merged.</p>
-  <p>Author: the work lives in <code>rooms/room-4/</code>. Replace this page with your puzzle.</p>
+<div class="snow-layer" aria-hidden="true">
+  <span class="flake" style="left:6%;animation-duration:9s;animation-delay:0s;">&#10052;</span>
+  <span class="flake" style="left:16%;animation-duration:12s;animation-delay:2s;">&#10053;</span>
+  <span class="flake" style="left:28%;animation-duration:10s;animation-delay:1s;">&#10052;</span>
+  <span class="flake" style="left:41%;animation-duration:13s;animation-delay:3s;">&#10053;</span>
+  <span class="flake" style="left:54%;animation-duration:9.5s;animation-delay:0.5s;">&#10052;</span>
+  <span class="flake" style="left:67%;animation-duration:11.5s;animation-delay:2.5s;">&#10053;</span>
+  <span class="flake" style="left:79%;animation-duration:10.5s;animation-delay:1.5s;">&#10052;</span>
+  <span class="flake" style="left:91%;animation-duration:12.5s;animation-delay:3.5s;">&#10053;</span>
+</div>
+<div class="garland" aria-hidden="true">
+  <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+  <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+  <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+  <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+</div>
+<main class="page">
+<div class="title-row">
+  <h1>&#127876; The Purity Split</h1>
+  <span class="festive-tag">New Year Edition</span>
+</div>
+<p class="muted">
+  Eight customers start in one mixed parent group: <strong>4 Left</strong> and <strong>4 Stayed</strong> (parent Gini = <code>0.500</code>).
+  For any group, <code>Gini = 1 &minus; p(Left)&sup2; &minus; p(Stayed)&sup2;</code>.
+  A split's <strong>weighted Gini</strong> weights each child group's Gini by its share of the 8 customers.
+</p>
+
+<div class="goal">
+  <strong>Goal:</strong> inspect the two groups made by each Yes/No question below, then select the question with the <strong>lowest weighted Gini</strong>.
+</div>
+
+<h2>Invented customer table (8 customers)</h2>
+<div class="wrap">
+  <table aria-label="Customers">
+    <thead>
+      <tr>
+        <th scope="col">Customer</th>
+        <th scope="col">Paperless billing?</th>
+        <th scope="col">Month-to-month contract?</th>
+        <th scope="col">Support calls &ge; 5?</th>
+        <th scope="col">Outcome</th>
+      </tr>
+    </thead>
+    <tbody id="customer-rows"></tbody>
+  </table>
+</div>
+
+<h2 style="margin-top: 16px;">Candidate questions</h2>
+<div id="questions" class="questions" role="radiogroup" aria-label="Candidate split questions"></div>
+
+<button id="check" type="button">Check split</button>
+<p id="feedback" role="status"></p>
+
+<div id="exit-box">
+  <p>The door code is:</p>
+  <p id="exit-code"></p>
+  <p class="muted">Type this code under the room to open the door.</p>
+</div>
+
+<p class="lesson">
+  Lesson link: M4C3, decision tree choosing a split. Gini is 0 for a group of one class and 0.5 for an even two-class mix; weighting each child group's Gini by its share of the data picks the split with the lowest weighted Gini.
+</p>
+
+<script>
+(function () {
+  "use strict";
+
+  var SLOT = "room-4";
+  var CODE = "GINISPLIT"; // must match code in room.js
+
+  var customers = [
+    { id: "C1", paperless: true,  monthly: true,  highSupport: false, left: true  },
+    { id: "C2", paperless: true,  monthly: true,  highSupport: false, left: true  },
+    { id: "C3", paperless: false, monthly: true,  highSupport: false, left: true  },
+    { id: "C4", paperless: false, monthly: false, highSupport: false, left: true  },
+    { id: "C5", paperless: true,  monthly: true,  highSupport: false, left: false },
+    { id: "C6", paperless: true,  monthly: false, highSupport: false, left: false },
+    { id: "C7", paperless: false, monthly: false, highSupport: false, left: false },
+    { id: "C8", paperless: false, monthly: false, highSupport: true,  left: false }
+  ];
+
+  var candidates = [
+    { key: "paperless", label: "Paperless billing?" },
+    { key: "monthly", label: "Month-to-month contract?" },
+    { key: "highSupport", label: "Support calls >= 5?" }
+  ];
+
+  function gini(group) {
+    if (group.length === 0) { return 0; }
+    var leftCount = group.filter(function (c) { return c.left; }).length;
+    var pLeft = leftCount / group.length;
+    var pStay = 1 - pLeft;
+    return 1 - (pLeft * pLeft) - (pStay * pStay);
+  }
+
+  function evaluateSplit(key) {
+    var yes = customers.filter(function (c) { return c[key]; });
+    var no = customers.filter(function (c) { return !c[key]; });
+    var gYes = gini(yes);
+    var gNo = gini(no);
+    var weighted = (yes.length / customers.length) * gYes + (no.length / customers.length) * gNo;
+    return {
+      yes: yes,
+      no: no,
+      gYes: gYes,
+      gNo: gNo,
+      weighted: weighted
+    };
+  }
+
+  function renderCustomers() {
+    var tbody = document.getElementById("customer-rows");
+    customers.forEach(function (c) {
+      var tr = document.createElement("tr");
+      [
+        c.id,
+        c.paperless ? "Yes" : "No",
+        c.monthly ? "Yes" : "No",
+        c.highSupport ? "Yes" : "No"
+      ].forEach(function (txt) {
+        var td = document.createElement("td");
+        td.textContent = txt;
+        tr.appendChild(td);
+      });
+      var tdOut = document.createElement("td");
+      var badge = document.createElement("span");
+      badge.className = "pill " + (c.left ? "left" : "stay");
+      badge.textContent = c.left ? "Left" : "Stayed";
+      tdOut.appendChild(badge);
+      tr.appendChild(tdOut);
+      tbody.appendChild(tr);
+    });
+  }
+
+  function buildGroupBox(title, group, gVal) {
+    var box = document.createElement("div");
+    box.className = "group-box";
+
+    var leftCount = group.filter(function (c) { return c.left; }).length;
+    var stayCount = group.length - leftCount;
+
+    var meta = document.createElement("div");
+    meta.className = "group-meta";
+    meta.textContent = title + " (" + group.length + "/8): " + leftCount + " Left, " + stayCount + " Stayed — Gini = " + gVal.toFixed(3);
+    box.appendChild(meta);
+
+    group.forEach(function (c) {
+      var span = document.createElement("span");
+      span.className = "pill " + (c.left ? "left" : "stay");
+      span.textContent = c.id + " (" + (c.left ? "Left" : "Stayed") + ")";
+      box.appendChild(span);
+    });
+    return box;
+  }
+
+  var selectedKey = null;
+  var cardRefs = {};
+
+  function selectQuestion(key) {
+    selectedKey = key;
+    Object.keys(cardRefs).forEach(function (k) {
+      cardRefs[k].card.classList.toggle("selected", k === key);
+      cardRefs[k].radio.checked = (k === key);
+    });
+  }
+
+  function renderQuestions() {
+    var container = document.getElementById("questions");
+    candidates.forEach(function (cand) {
+      var split = evaluateSplit(cand.key);
+      var card = document.createElement("label");
+      card.className = "qcard";
+
+      var head = document.createElement("div");
+      head.className = "qcard-head";
+
+      var radio = document.createElement("input");
+      radio.type = "radio";
+      radio.name = "split-choice";
+      radio.value = cand.key;
+      radio.addEventListener("change", function () { selectQuestion(cand.key); });
+
+      var title = document.createElement("span");
+      title.textContent = cand.label;
+
+      head.appendChild(radio);
+      head.appendChild(title);
+      card.appendChild(head);
+
+      card.appendChild(buildGroupBox("Yes", split.yes, split.gYes));
+      card.appendChild(buildGroupBox("No", split.no, split.gNo));
+
+      card.addEventListener("click", function () { selectQuestion(cand.key); });
+      container.appendChild(card);
+      cardRefs[cand.key] = { card: card, radio: radio, split: split };
+    });
+  }
+
+  function say(text, cls) {
+    var fb = document.getElementById("feedback");
+    fb.textContent = text;
+    fb.className = cls || "";
+  }
+
+  function check() {
+    if (!selectedKey) {
+      say("Pick one of the three questions first.", "bad");
+      return;
+    }
+
+    var picked = cardRefs[selectedKey].split;
+    var bestKey = candidates.reduce(function (best, cand) {
+      return cardRefs[cand.key].split.weighted < cardRefs[best].split.weighted ? cand.key : best;
+    }, candidates[0].key);
+    var bestWeighted = cardRefs[bestKey].split.weighted;
+
+    if (selectedKey === bestKey) {
+      say(
+        "Solved! \"Month-to-month contract?\" gives weighted Gini = (4/8) * 0.375 + (4/8) * 0.375 = " +
+        bestWeighted.toFixed(3) + ", the lowest mixing across all 8 customers.",
+        "good"
+      );
+      document.getElementById("exit-code").textContent = CODE;
+      document.getElementById("exit-box").className = "on";
+      try {
+        parent.postMessage({ type: "room-solved", slot: SLOT, code: CODE }, "*");
+      } catch (e) { /* ignore outside shell */ }
+      return;
+    }
+
+    if (selectedKey === "highSupport") {
+      say(
+        "Watch out for group sizes! Yes has Gini 0.000, but it holds only 1 of 8 customers while No holds 7 of 8 with Gini 0.490. " +
+        "Weighted Gini is (1/8)*0.000 + (7/8)*0.490 = " + picked.weighted.toFixed(3) + ", not the unweighted average. Try another question.",
+        "bad"
+      );
+      return;
+    }
+
+    say(
+      "\"Paperless billing?\" splits 4 Left and 4 Stayed into two even 2-vs-2 groups, so both Ginis stay 0.500 and weighted Gini is " +
+      picked.weighted.toFixed(3) + " (no improvement). Pick a question that separates Left and Stayed better.",
+      "bad"
+    );
+  }
+
+  renderCustomers();
+  renderQuestions();
+  document.getElementById("check").addEventListener("click", check);
+})();
+</script>
 </main>
 </body>
 </html>
